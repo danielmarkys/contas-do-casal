@@ -423,7 +423,8 @@ function renderExportar(){const meses=mesesExportaveis();document.getElementById
 function mostrar(){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===aba)));['home','renda','contas','dividas','historico','exportar'].forEach(id=>{document.getElementById(id).hidden=(id!==aba);});}
 
 function atualizar(){renderHome();renderRenda();renderContas();renderDividas();renderHistorico();renderExportar();mostrar();}
-function salvarTudo(){save();atualizar();}
+function atualizarModalVencimentos(){const modal=document.getElementById('venc-modal'),listaModal=document.getElementById('venc-list');if(!modal||modal.hidden)return;const todos=itens();listaModal.innerHTML=todos.length?todos.map(linhaModal).join(''):'<p class="empty ok">Tudo pago neste mês</p>';}
+function salvarTudo(){save();atualizar();atualizarModalVencimentos();}
 function prepararEstrutura(){if(!Array.isArray(db.historico))db.historico=[];if(!db.descontos||typeof db.descontos!=='object')db.descontos={};}
 function virarMesSeNecessario(){prepararEstrutura();const atual=mesAtual();if(!db.mesAtual){db.mesAtual=atual;return false;}if(db.mesAtual===atual)return false;db.historico.push({mes:db.mesAtual,data:hoje(),itens:[...db.contas.map(c=>({tipo:'conta',id:c.id,nome:c.nome,valor:c.valor,valorPago:c.valorPago??'',juros:c.juros||0,paga:!!c.paga})),...db.dividas.map(d=>({tipo:'divida',id:d.id,nome:d.nome,valor:d.parcela,valorPago:d.valorPago??'',juros:d.juros||0,saldo:d.saldo,paga:!!d.paga}))]});[...db.contas,...db.dividas].forEach(i=>{i.paga=false;delete i.valorPago;delete i.juros;delete i.mesPagamento;});db.mesAtual=atual;return true;}
 function mesDescontado(id,mes=mesAtual()){return Array.isArray(db.descontos[id])&&db.descontos[id].includes(mes);}
